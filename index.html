@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Check-in Gieo Lành</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;font-family:"Nunito",system-ui,sans-serif;color:#1d3a24;background:linear-gradient(#bfe6f5,#e9f8e4 55%,#9fd88a 55%,#6cbf6a);display:flex;justify-content:center;padding:24px 16px}
+  .box{width:100%;max-width:380px;background:rgba(255,255,255,.92);border-radius:22px;padding:22px 20px;text-align:center;align-self:flex-start;margin-top:4vh;box-shadow:0 6px 0 rgba(31,90,46,.18)}
+  h1{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:1.7rem;margin:6px 0 2px;line-height:1.1}
+  .tag{margin:0 0 14px;color:#2f8f46;font-weight:700}
+  label{display:block;text-align:left;font-weight:700;font-size:.9rem;margin:10px 0 4px}
+  input{width:100%;font:inherit;padding:12px;border-radius:12px;border:2px solid #cfe8c4;background:#fff;color:#1d3a24}
+  input:focus-visible,button:focus-visible{outline:3px solid #2f8f46;outline-offset:2px}
+  button{width:100%;margin-top:16px;font:inherit;font-weight:800;font-size:1.05rem;padding:14px;border:0;border-radius:12px;background:#2f8f46;color:#fff;cursor:pointer}
+  button:disabled{opacity:.6}
+  .name{font-family:"Baloo 2",sans-serif;font-weight:800;font-size:2rem;line-height:1.1;margin:8px 0;overflow-wrap:anywhere}
+  .chip{display:inline-block;background:#e4f5da;border-radius:99px;padding:4px 14px;font-weight:700}
+  #card{display:none}
+  svg{width:90px}
+</style>
+</head>
+<body>
+<div class="box">
+  <svg viewBox="0 0 120 150" aria-hidden="true">
+    <path d="M60 78C60 52 62 40 66 28" stroke="#2f8f46" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M64 34C60 14 38 8 20 14c2 20 20 28 44 20z" fill="#52b86a"/>
+    <path d="M66 30C70 8 92 2 108 10c-2 20-18 28-42 20z" fill="#7bd17f"/>
+    <ellipse cx="60" cy="116" rx="40" ry="32" fill="#8a5a3b"/><ellipse cx="60" cy="90" rx="42" ry="14" fill="#a8744d"/>
+    <circle cx="46" cy="112" r="4.5" fill="#2b1a10"/><circle cx="74" cy="112" r="4.5" fill="#2b1a10"/>
+    <path d="M50 124q10 9 20 0" stroke="#2b1a10" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  </svg>
+
+  <form id="form">
+    <h1>Gieo lành cùng em</h1>
+    <p class="tag">Gieo điều lành - Dựng màu xanh</p>
+    <label for="name">Họ và tên</label>
+    <input id="name" autocomplete="name" maxlength="40" required placeholder="Ví dụ: Nguyễn Minh Anh">
+    <label for="info">Lớp / đơn vị</label>
+    <input id="info" maxlength="40" placeholder="Ví dụ: Lớp K21 – Truyền thông">
+    <button id="btn" type="submit">Check-in</button>
+    <p id="err" role="alert" style="color:#b3261e;font-weight:700"></p>
+  </form>
+
+  <div id="card" aria-live="polite">
+    <h1>Chào mừng bạn đã gieo lành!</h1>
+    <p class="name" id="cName"></p>
+    <span class="chip" id="cInfo"></span>
+    <p id="cNum"></p>
+    <p>Hãy nhìn lên màn hình chính nhé!</p>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, push, set, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { firebaseConfig } from "./firebase-config.js";
+
+const db = getDatabase(initializeApp(firebaseConfig));
+const $ = id => document.getElementById(id);
+const KEY = "gieolanh-checkin";
+
+function showCard(p){
+  $("cName").textContent = p.name;
+  $("cInfo").textContent = p.info;
+  $("cNum").textContent = "Bạn là người gieo lành thứ " + p.n;
+  $("form").style.display = "none";
+  $("card").style.display = "block";
+}
+
+// Nếu máy này đã check-in rồi thì hiện lại thẻ, không gửi thêm lần nữa
+try { const old = JSON.parse(localStorage.getItem(KEY) || "null"); if (old) showCard(old); } catch(e){}
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  $("btn").disabled = true; $("err").textContent = "";
+  const name = $("name").value.trim();
+  const info = $("info").value.trim() || "Thành viên Gieo Lành";
+  if (!name) { $("btn").disabled = false; return; }
+  try {
+    const r = await runTransaction(ref(db, "counter"), v => (v || 0) + 1);
+    const n = r.snapshot.val();
+    await set(push(ref(db, "checkins")), { name, info, n, ts: Date.now() });
+    const p = { name, info, n };
+    try { localStorage.setItem(KEY, JSON.stringify(p)); } catch(e){}
+    showCard(p);
+  } catch (err) {
+    $("err").textContent = "Chưa gửi được. Bạn kiểm tra mạng và thử lại nhé.";
+    $("btn").disabled = false;
+  }
+});
+</script>
+</body>
+</html>

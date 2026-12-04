@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gieo Lành – Màn hình chính</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#1d5a2c;font-family:"Nunito",system-ui,sans-serif;overflow:hidden}
+.stage{position:relative;width:100vw;height:100vh;container-type:size;overflow:hidden;background:#bfe6f5}
+@container (min-aspect-ratio:16/9){}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+.layer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 5cqw 9cqh;transition:opacity .5s,transform .5s}
+.layer.off{opacity:0;pointer-events:none;transform:translateY(3cqh)}
+.panel{background:rgba(255,255,255,.88);border-radius:3cqmin;padding:4cqmin 6cqmin;box-shadow:0 1cqmin 0 rgba(31,90,46,.18);max-width:90cqw}
+.tag{font-family:"Baloo 2",sans-serif;font-weight:700;color:#2f8f46;font-size:max(3cqmin,2.4cqw);margin:0}
+.big{font-family:"Baloo 2",sans-serif;font-weight:800;color:#1d5a2c;font-size:min(9cqw,16cqh);line-height:1.05;margin:1cqmin 0;text-transform:uppercase;overflow-wrap:anywhere}
+.idle .big{font-size:min(7cqw,13cqh);text-transform:none}
+.ok{font-family:"Baloo 2",sans-serif;font-weight:700;color:#1d5a2c;font-size:min(3.6cqw,6.5cqh);margin:0}
+.chip{display:inline-block;margin-top:2cqmin;background:#e4f5da;color:#1d5a2c;border-radius:99px;padding:.8cqmin 3.5cqmin;font-weight:700;font-size:min(2.6cqw,4.6cqh)}
+.qrbox{margin-top:2.5cqmin;font-weight:700;color:#1d5a2c;font-size:min(2.6cqw,4.6cqh)}
+.mascot{position:absolute;left:4cqw;bottom:8cqh;width:min(15cqw,28cqh);transform-origin:50% 100%;transition:transform .6s cubic-bezier(.3,1.6,.5,1),opacity .3s}
+.mascot.off{transform:scale(.2);opacity:0}
+.ticker{position:absolute;left:0;right:0;bottom:0;height:7cqh;background:rgba(29,90,44,.94);color:#eaf8e3;display:flex;align-items:center;gap:2cqw;padding:0 3cqw;font-weight:700;font-size:min(2.2cqw,3.6cqh);white-space:nowrap;overflow:hidden}
+.ticker b{font-family:"Baloo 2",sans-serif;color:#ffe27a;flex:none}
+.ticker .names{overflow:hidden;text-overflow:ellipsis}
+.ticker .count{margin-left:auto;flex:none;background:#2f8f46;border-radius:99px;padding:.3cqh 1.8cqw}
+.dot{width:1.2cqmin;height:1.2cqmin;border-radius:50%;background:#e0463c;flex:none}
+.dot.on{background:#7bd17f}
+.leaf{position:absolute;top:-8cqh;font-size:min(3cqw,5cqh);animation:fall linear forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(105cqh) rotate(300deg);opacity:.2}}
+.cloud{animation:drift 40s linear infinite alternate}
+@keyframes drift{to{transform:translateX(120px)}}
+.bob{animation:bob 2.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes bob{50%{transform:rotate(4deg)}}
+@media(prefers-reduced-motion:reduce){.leaf,.cloud,.bob{animation:none}.layer,.mascot{transition:none}}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" aria-live="polite">
+  <svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9ddf2"/><stop offset="1" stop-color="#e9f8e4"/></linearGradient>
+      <symbol id="cl" viewBox="0 0 200 80"><path d="M30 70a28 28 0 0 1 6-55 38 38 0 0 1 72-6 30 30 0 0 1 58 16 24 24 0 0 1 2 45z" fill="#fff" opacity=".9"/></symbol>
+      <symbol id="sprout" viewBox="0 0 120 150">
+        <g class="bob"><path d="M60 78C60 52 62 40 66 28" stroke="#2f8f46" stroke-width="7" fill="none" stroke-linecap="round"/>
+        <path d="M64 34C60 14 38 8 20 14c2 20 20 28 44 20z" fill="#52b86a"/><path d="M66 30C70 8 92 2 108 10c-2 20-18 28-42 20z" fill="#7bd17f"/></g>
+        <ellipse cx="60" cy="116" rx="40" ry="32" fill="#8a5a3b"/><ellipse cx="60" cy="90" rx="42" ry="14" fill="#a8744d"/>
+        <circle cx="46" cy="112" r="4.5" fill="#2b1a10"/><circle cx="74" cy="112" r="4.5" fill="#2b1a10"/>
+        <path d="M50 124q10 9 20 0" stroke="#2b1a10" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <circle cx="38" cy="122" r="5" fill="#f4a3a3" opacity=".8"/><circle cx="82" cy="122" r="5" fill="#f4a3a3" opacity=".8"/>
+      </symbol>
+    </defs>
+    <rect width="1600" height="900" fill="url(#sky)"/>
+    <circle cx="1380" cy="150" r="70" fill="#ffe27a"/>
+    <use href="#cl" class="cloud" x="160" y="90" width="260" height="104"/>
+    <use href="#cl" class="cloud" x="820" y="170" width="200" height="80"/>
+    <path d="M0 620C220 520 420 520 640 590S1060 660 1280 560 1500 520 1600 560V900H0z" fill="#9fd88a"/>
+    <path d="M0 720C260 640 520 650 760 700S1220 760 1600 650V900H0z" fill="#6cbf6a"/>
+    <path d="M0 810C300 760 640 790 900 820S1400 830 1600 780V900H0z" fill="#3f9e55"/>
+  </svg>
+
+  <div class="layer idle" id="idle">
+    <div class="panel">
+      <p class="tag">Gieo điều lành - Dựng màu xanh</p>
+      <p class="big">Gieo lành cùng em</p>
+      <p class="qrbox">Quét mã QR để check-in và gieo điều lành đầu tiên</p>
+    </div>
+  </div>
+
+  <div class="layer off" id="welcome">
+    <div class="panel">
+      <p class="tag">Chào mừng!</p>
+      <p class="big" id="wName"></p>
+      <p class="ok">Check-in thành công</p>
+      <span class="chip" id="wInfo"></span>
+    </div>
+  </div>
+
+  <svg class="mascot off" id="mascot" viewBox="0 0 120 150" aria-hidden="true"><use href="#sprout"/></svg>
+
+  <div class="ticker">
+    <span class="dot" id="dot" title="Kết nối"></span>
+    <b>Vừa gieo:</b><span class="names" id="recent">Chưa có ai check-in</span>
+    <span class="count" id="count">0 người</span>
+  </div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, get, query, limitToLast, orderByKey, startAfter, onChildAdded, onValue }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+import { firebaseConfig } from "./firebase-config.js";
+
+const $ = id => document.getElementById(id);
+const idle = $("idle"), welcome = $("welcome"), mascot = $("mascot"), stage = $("stage");
+let queue = [], busy = false, recent = [];
+
+function leaves(){
+  const set = ["🌱","🍃","🌿","🌳"];
+  for (let i = 0; i < 16; i++){
+    const s = document.createElement("span");
+    s.className = "leaf"; s.textContent = set[i % 4];
+    s.style.left = (Math.random() * 94) + "%";
+    s.style.animationDuration = (3 + Math.random() * 2.5) + "s";
+    s.style.animationDelay = (Math.random() * .8) + "s";
+    stage.appendChild(s);
+    setTimeout(() => s.remove(), 6500);
+  }
+}
+function next(){
+  if (!queue.length){
+    busy = false;
+    welcome.classList.add("off"); mascot.classList.add("off"); idle.classList.remove("off");
+    return;
+  }
+  busy = true;
+  const p = queue.shift();
+  idle.classList.add("off");
+  $("wName").textContent = p.name;
+  $("wInfo").textContent = p.info;
+  welcome.classList.remove("off"); mascot.classList.remove("off");
+  leaves();
+  recent.push(p.name);
+  $("recent").textContent = recent.slice(-5).reverse().join("  •  ");
+  // Hiện nhanh hơn một chút khi hàng chờ dài
+  const hold = queue.length > 5 ? 2200 : 3500;
+  setTimeout(() => {
+    welcome.classList.add("off"); mascot.classList.add("off");
+    setTimeout(next, 550);
+  }, hold);
+}
+function add(name, info){
+  queue.push({ name, info: info || "Thành viên Gieo Lành" });
+  if (!busy) next();
+}
+
+const db = getDatabase(initializeApp(firebaseConfig));
+onValue(ref(db, ".info/connected"), s => $("dot").classList.toggle("on", s.val() === true));
+onValue(ref(db, "counter"), s => { $("count").textContent = (s.val() || 0) + " người"; });
+
+// Bỏ qua các lượt đã có sẵn, chỉ hiện người check-in mới kể từ lúc mở màn hình
+const list = ref(db, "checkins");
+let q = list;
+const last = await get(query(list, limitToLast(1)));
+last.forEach(s => { q = query(list, orderByKey(), startAfter(s.key)); });
+onChildAdded(q, s => { const v = s.val(); if (v && v.name) add(v.name, v.info); });
+</script>
+</body>
+</html>
